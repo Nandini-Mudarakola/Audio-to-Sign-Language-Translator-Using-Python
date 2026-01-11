@@ -1,0 +1,16 @@
+# Ignore files that shouldn't be deployed to Vercel
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+*.sqlite3
+*.db
+.git/
+.gitignore
+.vscode/
+.idea/

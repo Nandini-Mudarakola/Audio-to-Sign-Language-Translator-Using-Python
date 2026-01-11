@@ -23,9 +23,27 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = '3k7=!d39#4@_&5a6to&4=_=j(c^v0(vv91cj5+9e8+d4&+01jb'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'False') == 'False'
 
-ALLOWED_HOSTS = []
+# Allow Vercel deployment
+# Django uses leading dot (.) for subdomain wildcards: '.vercel.app' matches all subdomains
+# This is the correct Django syntax (not asterisk *). Verified to work with:
+# - myapp.vercel.app, subdomain.vercel.app, example.vercel.app, etc.
+ALLOWED_HOSTS = [
+    '.vercel.app',  # Matches all *.vercel.app subdomains (Django wildcard syntax)
+    '.now.sh',      # Matches all *.now.sh subdomains (legacy Vercel)
+    'localhost',
+    '127.0.0.1',
+]
+
+# Allow environment variable override for additional hosts (e.g., custom domains)
+if os.environ.get('ALLOWED_HOSTS'):
+    # Split by comma and strip whitespace from each entry to prevent validation failures
+    additional_hosts = [host.strip() for host in os.environ.get('ALLOWED_HOSTS').split(',') if host.strip()]
+    ALLOWED_HOSTS.extend(additional_hosts)
+
+# Add your custom domain if you have one
+# ALLOWED_HOSTS.append('yourdomain.com')
 
 
 # Application definition
@@ -124,3 +142,6 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, "static"),
 ]
+
+# Static files configuration for production
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
